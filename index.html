@@ -669,7 +669,7 @@
       mapsLink: 'https://maps.app.goo.gl/2kJ4Cp3KkEgcDzoR8',
       // Customer reviews database (free Firebase project). Paste the two values from Firebase > Project settings > Your apps.
       // Leave both empty and reviews are sent to the farm on WhatsApp instead.
-      firebase: { apiKey: '', projectId: '' }
+      firebase: { apiKey: 'AIzaSyBSImv4aeO8WcPdoRqbcIxYnKGSOC3b9Lg', projectId: 'malaa-poultry-farm' }
     };
 
     /* Customer reviews added by hand: they appear on the page automatically (reviews from the database are added on top).
@@ -884,7 +884,7 @@
            </div>`;
     }
 
-    /* Approved reviews come from the Firestore database (only documents with approved = true) */
+    /* Reviews come from the Firestore database (shown while approved = true, so a review can be hidden later by setting it to false) */
     async function loadReviews() {
       try {
         const res = await fetch(`${fsBase}:runQuery?key=${encodeURIComponent(FB.apiKey)}`, {
@@ -926,7 +926,7 @@
         msg.classList.toggle('text-[#c0392b]', !!bad); msg.classList.toggle('text-farm-700', !bad);
       };
       if (useFirebase) {
-        document.getElementById('reviewHelp').textContent = 'Tap the stars and add a few words. Your review appears here once we have approved it.';
+        document.getElementById('reviewHelp').textContent = 'Tap the stars and add a few words. Your review appears here straight away.';
         btn.textContent = 'Submit my review';
       }
       function paint() {
@@ -970,14 +970,15 @@
               name: { stringValue: name || 'Customer' },
               rating: { integerValue: String(rating) },
               text: { stringValue: text },
-              approved: { booleanValue: false },
+              approved: { booleanValue: true },
               createdAt: { timestampValue: new Date().toISOString() }
             } })
           });
           if (!res.ok) throw new Error(res.status);
           try { localStorage.setItem('malaaReviewAt', String(Date.now())); } catch (_) {}
           form.reset(); rating = 0; paint();
-          say('Thank you! Your review will appear once we have approved it.', false);
+          say('Thank you! Your review is now live.', false);
+          loadReviews();
         } catch (_) {
           say('Sorry, we could not save your review just now. Please try again, or message us on WhatsApp.', true);
         } finally { btn.disabled = false; }
